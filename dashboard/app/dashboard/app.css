@@ -474,3 +474,13 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
 .custom-color { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 5px 14px 5px 6px; border: 1px dashed var(--line); border-radius: 999px; background: #fff; cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--ink, #14142b); }
 .custom-color:hover { border-color: var(--accent); }
 .swatches .custom-color input[type="color"] { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.platforms { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.platform { padding: 8px 15px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; font: inherit; font-weight: 600; font-size: .92rem; color: var(--muted); cursor: pointer; }
+.platform.on { border-color: var(--accent); background: #eeecfd; color: var(--accent); }
+.plat-steps { list-style: none; counter-reset: ps; margin: 16px 0 0; padding: 0; }
+.plat-steps li { counter-increment: ps; display: flex; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); }
+.plat-steps li:first-child { border-top: 0; }
+.plat-steps li::before { content: counter(ps); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem; display: grid; place-items: center; }
+.plat-steps b { display: block; }
+.plat-steps small { color: var(--muted); font-size: .92rem; }
+.stuck { margin-top: 16px; padding: 12px 14px; background: #f3f3fa; border-radius: 12px; }

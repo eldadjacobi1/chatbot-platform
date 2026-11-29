@@ -99,6 +99,41 @@ const zoneList = (current: string): string[] => {
   return [...set].sort();
 };
 
+const PLATFORMS: { id: string; name: string; steps: [string, string][] }[] = [
+  { id: "wix", name: "Wix", steps: [
+    ["Open your Wix dashboard", "Go to Settings, then Custom Code."],
+    ["Click Add Custom Code", "Paste the code you copied above."],
+    ["Choose All pages and Body - end", "Name it Chatknock, then click Apply."],
+    ["Publish your site", "Open your website. The chat button appears in the corner."],
+  ] },
+  { id: "squarespace", name: "Squarespace", steps: [
+    ["Open Settings", "Go to Advanced, then Code Injection."],
+    ["Paste the code in the Footer box", "Use the box labeled Footer."],
+    ["Click Save", "Open your website. The chat button appears in the corner."],
+  ] },
+  { id: "shopify", name: "Shopify", steps: [
+    ["Open your theme code", "Go to Online Store, then Themes, then Edit code."],
+    ["Open theme.liquid", "It is in the Layout folder."],
+    ["Paste the code above </body>", "Then click Save and open your store."],
+  ] },
+  { id: "wordpress", name: "WordPress", steps: [
+    ["Install the free plugin WPCode", "Go to Plugins, then Add New, and search for WPCode."],
+    ["Add a new snippet", "Go to Code Snippets, then Add Snippet, and choose Add Your Custom Code."],
+    ["Paste the code and choose Site Wide Footer", "Set the type to HTML Snippet."],
+    ["Turn it on and save", "Open your website. The chat button appears in the corner."],
+  ] },
+  { id: "webflow", name: "Webflow", steps: [
+    ["Open Site settings", "Go to the Custom code tab."],
+    ["Paste the code in Footer code", "The box is labeled Footer code."],
+    ["Save and publish", "Open your website. The chat button appears in the corner."],
+  ] },
+  { id: "html", name: "GitHub / GitLab Pages / my own HTML", steps: [
+    ["Open your index.html", "Open the HTML file of every page that should show the chat."],
+    ["Paste the code above </body>", "Put it on its own line, just before the closing body tag."],
+    ["Save and publish", "Commit and push if you use GitHub or GitLab Pages, then refresh your site."],
+  ] },
+];
+
 const COLORS = ["#4338ca", "#0f766e", "#be123c", "#c2410c", "#1d4ed8", "#14142b"];
 // Free plan: presets only. (Pro unlocks custom color, button position and extra instructions.)
 const TONES = [
@@ -461,6 +496,7 @@ export default function DashboardPage() {
     }
   }
 
+  const [platform, setPlatform] = useState("wix");
   const snippet = bot ? `<script src="${API}/embed.js" data-bot="${bot.id}"></script>` : "";
 
   async function copySnippet() {
@@ -1467,12 +1503,18 @@ export default function DashboardPage() {
                 <span className="step-n">3</span>
                 <div className="step-body">
                   <h2>Paste it into your site</h2>
-                  <p className="hint" style={{ marginTop: 0 }}>Paste it just before the closing <code>&lt;/body&gt;</code> tag, on every page where you want the chat. If someone else manages your site, send it to them. Pick your website builder for help:</p>
-                  <details><summary>WordPress</summary><p>Install the free plugin &quot;WPCode&quot;, add a new snippet, choose &quot;Site Wide Footer&quot;, paste the code and activate it.</p></details>
-                  <details><summary>Wix</summary><p>Go to Settings, then Custom Code. Add new code, paste it, set it to load on all pages in the Body (end).</p></details>
-                  <details><summary>Shopify</summary><p>Go to Online Store, then Themes, then Edit code. Open <code>theme.liquid</code> and paste the code just above <code>&lt;/body&gt;</code>.</p></details>
-                  <details><summary>Squarespace</summary><p>Go to Settings, then Advanced, then Code Injection. Paste the code into the Footer box.</p></details>
-                  <details><summary>My own website</summary><p>Open your HTML files and paste the code above the closing <code>&lt;/body&gt;</code> tag.</p></details>
+                  <p className="hint" style={{ marginTop: 0 }}>Where is your website built? Pick it to see exactly where to paste the code.</p>
+                  <div className="platforms" role="tablist" aria-label="Website builder">
+                    {PLATFORMS.map((p) => (
+                      <button key={p.id} type="button" role="tab" aria-selected={platform === p.id} className={platform === p.id ? "platform on" : "platform"} onClick={() => setPlatform(p.id)}>{p.name}</button>
+                    ))}
+                  </div>
+                  <ol className="plat-steps">
+                    {(PLATFORMS.find((p) => p.id === platform) ?? PLATFORMS[0]).steps.map(([t, d]) => (
+                      <li key={t}><div><b>{t}</b><small>{d}</small></div></li>
+                    ))}
+                  </ol>
+                  <p className="hint stuck"><b>Stuck?</b> Send the code to your web developer and say: &quot;Please add this before the closing body tag.&quot; Or write to hello@chatknock.com and we will help.</p>
                   <div className="row" style={{ marginTop: 18 }}>
                     <button type="button" className="btn" onClick={() => { setFlag("installed"); setTab("overview"); }}>
                       {flags.installed ? "Marked as added" : "I've added it"}
