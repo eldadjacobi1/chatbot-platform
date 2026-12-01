@@ -533,3 +533,8 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
 .import-box { padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; }
 .import-box .hint { font-size: 13px; }
 .import-row input { padding: 9px 12px; }
+/* lighter menu text */
+.nav-item { font-weight: 500; }
+.nav-item.on { font-weight: 600; }
+.side-link, button.side-link { font-weight: 500; }
+@media (min-width: 861px) { .nav-item { font-size: 1rem; } }
