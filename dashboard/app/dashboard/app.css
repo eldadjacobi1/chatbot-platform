@@ -487,3 +487,14 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
 .acct-delete { margin-top: 48px; text-align: center; }
 .acct-delete .link.tiny { font-size: .8125rem; color: var(--muted); }
 .acct-delete .danger-zone { text-align: left; margin-top: 0; }
+
+/* Leads on a phone: avatar and details on the first row, time and status on a row below. */
+@media (max-width: 700px) {
+  .card.leadlist li { flex-wrap: wrap; align-items: flex-start; }
+  .card.leadlist .lead-main { flex: 1 1 0; min-width: 0; }
+  .card.leadlist .lead-main b, .card.leadlist .lead-contact a, .card.leadlist .lead-q { overflow-wrap: anywhere; }
+  .card.leadlist .lead-contact { flex-wrap: wrap; }
+  .card.leadlist .lead-side { flex: 1 1 100%; width: 100%; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+  .card.leadlist .lead-time { min-width: 0; text-align: left; }
+  .card.leadlist .st-toggle { order: 3; flex: 1 1 100%; width: 100%; }
+}
