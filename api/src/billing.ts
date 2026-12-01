@@ -56,6 +56,25 @@ async function stripe(path: string, params: Record<string, string>): Promise<any
   return data;
 }
 
+// Cancels a user's Stripe subscription right away (used when they delete their account).
+// Free and comped users have no Stripe subscription, so there is nothing to cancel.
+export async function cancelSubscriptionFor(userId: string): Promise<void> {
+  const { rows } = await pool.query("SELECT stripe_subscription_id FROM subscriptions WHERE user_id = $1", [userId]);
+  const subId = rows[0]?.stripe_subscription_id;
+  planCache.delete(userId);
+  if (!subId) return;
+  if (!STRIPE_KEY) throw new Error("Payments are not configured.");
+  const res = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(subId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${STRIPE_KEY}` },
+  });
+  // 404 means it is already gone, which is fine.
+  if (!res.ok && res.status !== 404) {
+    const data: any = await res.json().catch(() => ({}));
+    throw new Error(data?.error?.message ?? `Stripe error ${res.status}`);
+  }
+}
+
 // The plan a user is on (used by the dashboard and, later, by the limits).
 export async function getPlan(userId: string): Promise<{ plan: Plan; status: string; hasCustomer: boolean }> {
   const { rows } = await pool.query(

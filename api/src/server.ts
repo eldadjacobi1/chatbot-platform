@@ -17,6 +17,7 @@ import { turnstileRoutes, turnstileEnabled, turnstileSiteKey, isVerified } from 
 import { recordUsage } from "./usage.js";
 import { feedbackRoutes } from "./feedback.js";
 import { adminRoutes } from "./admin.js";
+import { accountRoutes } from "./account.js";
 import { billingRoutes, getPlanCached, PLAN_LIMITS } from "./billing.js";
 import {
   createToken,
@@ -60,6 +61,7 @@ await app.register(importRoutes);
 await app.register(turnstileRoutes);
 await app.register(feedbackRoutes);
 await app.register(adminRoutes);
+await app.register(accountRoutes);
 if (!process.env.CLERK_SECRET_KEY) {
   app.log.warn("CLERK_SECRET_KEY not set: dashboard API requests will be rejected.");
 }

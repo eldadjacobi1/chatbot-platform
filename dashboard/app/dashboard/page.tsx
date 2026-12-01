@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth, useUser, UserButton } from "@clerk/nextjs";
+import { useAuth, useClerk, useUser, UserButton } from "@clerk/nextjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Logo from "../Logo";
 import "./app.css";
@@ -212,6 +212,7 @@ function Icon({ name }: { name: string }) {
 
 export default function DashboardPage() {
   const { getToken, isLoaded } = useAuth();
+  const { signOut } = useClerk();
   const { user } = useUser();
   const [bot, setBot] = useState<Bot | null>(null);
   const [allBots, setAllBots] = useState<Bot[]>([]);
@@ -241,6 +242,10 @@ export default function DashboardPage() {
   const [tab, setTab] = useState<Tab>("overview");
   const [billing, setBilling] = useState<Billing | null>(null);
   const [billingBusy, setBillingBusy] = useState(false);
+  const [delOpen, setDelOpen] = useState(false);
+  const [delText, setDelText] = useState("");
+  const [delBusy, setDelBusy] = useState(false);
+  const [delErr, setDelErr] = useState("");
   const [leads, setLeads] = useState<Leads | null>(null);
   // Leads newer than this are "new". Remembered per bot in this browser.
   const [seenAt, setSeenAt] = useState<string>("");
@@ -352,6 +357,18 @@ export default function DashboardPage() {
       document.removeEventListener("visibilitychange", reset);
     };
   }, []);
+
+  async function deleteAccount() {
+    setDelBusy(true);
+    setDelErr("");
+    try {
+      await call("/api/account", { method: "DELETE", body: JSON.stringify({ confirm: "DELETE" }) });
+      await signOut({ redirectUrl: "/" });
+    } catch (err) {
+      setDelErr(err instanceof Error ? err.message : "Something went wrong.");
+      setDelBusy(false);
+    }
+  }
 
   async function openBilling(kind: "checkout" | "portal", plan?: string) {
     setBillingBusy(true);
@@ -1476,6 +1493,23 @@ export default function DashboardPage() {
                   </button>
                 </section>
               )}
+              <section className="card danger-zone">
+                <h2>Delete my account</h2>
+                <p className="hint">This permanently deletes your chatbots, leads and chat history, cancels your subscription, and removes your sign-in. It cannot be undone.</p>
+                {!delOpen ? (
+                  <button className="btn danger" type="button" onClick={() => setDelOpen(true)}>Delete my account</button>
+                ) : (
+                  <>
+                    <label htmlFor="del-confirm" className="hint" style={{ display: "block", margin: "0 0 6px" }}>Type <b>DELETE</b> to confirm.</label>
+                    <input id="del-confirm" type="text" value={delText} autoComplete="off" onChange={(e) => setDelText(e.target.value)} style={{ marginBottom: 12, maxWidth: 240 }} />
+                    <div className="row">
+                      <button className="btn danger solid" type="button" disabled={delBusy || delText !== "DELETE"} onClick={deleteAccount}>{delBusy ? "Deleting..." : "Delete everything"}</button>
+                      <button className="btn ghost" type="button" disabled={delBusy} onClick={() => { setDelOpen(false); setDelText(""); setDelErr(""); }}>Cancel</button>
+                    </div>
+                    {delErr && <p className="error" style={{ marginTop: 10 }}>{delErr}</p>}
+                  </>
+                )}
+              </section>
             </>
           )}
 
