@@ -264,8 +264,11 @@ export default function DashboardPage() {
   const colorTouched = useRef(false);
   const [tzEdit, setTzEdit] = useState(false);
   const [flags, setFlags] = useState<{ tested: boolean; installed: boolean }>({ tested: false, installed: false });
+  const [flagsReady, setFlagsReady] = useState(false);
+  const autoChecked = useRef(false);
   useEffect(() => {
     try {
+      setFlagsReady(true);
       setHideSteps(localStorage.getItem("chattr-steps-done") === "1");
       setFlags({ tested: localStorage.getItem("chattr-tested") === "1", installed: localStorage.getItem("chattr-installed") === "1" });
     } catch {}
@@ -359,6 +362,16 @@ export default function DashboardPage() {
       document.removeEventListener("visibilitychange", reset);
     };
   }, []);
+
+  // Quietly look for the chatbot on the owner's site once per visit until it is found.
+  useEffect(() => {
+    if (!bot || !flagsReady || flags.installed || autoChecked.current) return;
+    autoChecked.current = true;
+    call(`/api/bots/${bot.id}/check-install`, { method: "POST" })
+      .then((d) => { if (d.found) setFlag("installed"); })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bot?.id, flagsReady, flags.installed]);
 
   async function checkInstall() {
     if (!bot) return;
@@ -780,6 +793,7 @@ export default function DashboardPage() {
                 <Icon name={icon} />
                 <span>{label}</span>
                 {id === "leads" && newLeads > 0 && tab !== "leads" && <em className="nav-count">{newLeads}</em>}
+                {id === "install" && flagsReady && !flags.installed && <i className="nav-dot" title="Not on your website yet" />}
               </button>
             ))}
           </nav>
@@ -836,7 +850,7 @@ export default function DashboardPage() {
                 <div>
                   <p className="banner-kicker">Dashboard</p>
                   <h1>{user?.firstName ? `Welcome back, ${user.firstName}` : "Welcome back"}</h1>
-                  <p className="banner-sub"><span className={bot.enabled ? "dot on" : "dot"} />{bot.name} is {bot.enabled ? "online" : "off"} and answering visitors 24/7</p>
+                  <p className="banner-sub"><span className={bot.enabled && flags.installed ? "dot on" : "dot"} />{!bot.enabled ? `${bot.name} is off` : flags.installed ? `${bot.name} is online and answering visitors 24/7` : `${bot.name} is ready. It's not on your website yet.`}</p>
                 </div>
                 <div className="row">
                   <button type="button" className="btn light" onClick={copySnippet}>{copied ? "Copied!" : "Copy install code"}</button>
@@ -844,11 +858,14 @@ export default function DashboardPage() {
                 </div>
               </header>
 
-              {!hideSteps && (
+              {(!hideSteps || (flagsReady && !flags.installed)) && (() => {
+                const doneCount = [bot.context.trim().length > 20, customized, flags.tested, flags.installed].filter(Boolean).length;
+                return (
                 <div className="card steps">
                   <div className="steps-top">
                     <h2>Get your chatbot live</h2>
-                    <button type="button" className="link" onClick={dismissSteps}>Hide</button>
+                    <div className="steps-prog"><small>{doneCount} of 4 done</small><div className="bar"><i style={{ width: `${doneCount * 25}%` }} /></div></div>
+                    {flags.installed && <button type="button" className="link" onClick={dismissSteps}>Hide</button>}
                   </div>
                   <ol>
                     <li className={bot.context.trim().length > 20 ? "done" : ""}>
@@ -862,10 +879,12 @@ export default function DashboardPage() {
                     </li>
                     <li className={flags.installed ? "done" : ""}>
                       <span className="tick" /><button type="button" className="link" onClick={() => setTab("install")}>Add it to your website</button>
+                      {!flags.installed && <button type="button" className="btn small" onClick={() => setTab("install")}>Add it now</button>}
                     </li>
                   </ol>
                 </div>
-              )}
+                );
+              })()}
 
               <div className="home-grid">
                 <div>

@@ -518,3 +518,10 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
   .plan-card .btn { padding: 8px 4px; font-size: 12px; }
   .plan-flag { left: 8px; top: -10px; padding: 2px 8px; font-size: 10px; white-space: nowrap; }
 }
+.steps-top { gap: 12px; }
+.steps-prog { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.steps-prog .bar { width: 110px; height: 8px; border-radius: 9px; background: #fff; overflow: hidden; }
+.steps-prog .bar i { display: block; height: 100%; background: var(--accent); border-radius: 9px; transition: width .3s; }
+.steps li .btn.small { margin-left: auto; padding: 6px 14px; font-size: 13px; }
+.nav-dot { width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: #d97706; }
+@media (max-width: 860px) { .nav-dot { position: absolute; top: 4px; right: 12px; margin: 0; } .steps-prog .bar { width: 60px; } }
