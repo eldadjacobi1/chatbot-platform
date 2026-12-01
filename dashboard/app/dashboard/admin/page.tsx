@@ -49,6 +49,18 @@ export default function AdminPage() {
     if (res.ok) setDetail(await res.json());
   }
 
+  const [hitBusy, setHitBusy] = useState("");
+  async function testLimitHit(botId: string) {
+    setHitBusy(botId);
+    const token = await getToken();
+    await fetch(`${API}/api/admin/test-limit-hit/${botId}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    setHitBusy("");
+    window.alert("Done. Open that owner's dashboard Home to see the banner.");
+  }
+
   async function changeFeedback(id: number, action: "archive" | "restore" | "delete") {
     if (action === "delete" && !window.confirm("Delete this message for good?")) return;
     const token = await getToken();
@@ -150,7 +162,13 @@ export default function AdminPage() {
                             ) : (
                               <>
                                 {detail.bots.length === 0 ? <p className="hint">No bots yet.</p> : detail.bots.map((b) => (
-                                  <p key={b.id} className="hint"><b>{b.name}</b> &middot; {b.website || "no website"} &middot; {b.enabled ? "on" : "off"} &middot; {b.leads} leads</p>
+                                  <p key={b.id} className="hint">
+                                    <b>{b.name}</b> &middot; {b.website || "no website"} &middot; {b.enabled ? "on" : "off"} &middot; {b.leads} leads
+                                    {" "}&middot;{" "}
+                                    <button type="button" className="link" disabled={hitBusy === b.id} onClick={() => testLimitHit(b.id)}>
+                                      {hitBusy === b.id ? "Sending..." : "Test: fake a limit hit"}
+                                    </button>
+                                  </p>
                                 ))}
                                 {detail.questions.length > 0 && (
                                   <>

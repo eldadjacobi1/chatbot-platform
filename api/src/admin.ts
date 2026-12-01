@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { createClerkClient } from "@clerk/backend";
 import { pool } from "./db/index.js";
 import { requireUser } from "./auth.js";
+import { recordLimitHit } from "./usage.js";
 
 // Admin = Clerk user ids listed (comma separated) in the ADMIN_USER_IDS variable.
 const admins = new Set((process.env.ADMIN_USER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
@@ -111,6 +112,15 @@ export async function adminRoutes(app: FastifyInstance) {
       bots: b.rows.map((r) => ({ id: r.id, name: r.name, enabled: r.enabled, website: r.allowed_domains?.[0] ?? "", leads: r.leads })),
       questions: q.rows.map((r) => ({ question: r.question, unanswered: r.unanswered, createdAt: r.created_at })),
     };
+  });
+
+  // Testing only: fakes one "hit the daily limit" event for a bot, so the owner can see the
+  // Home banner without actually sending hundreds of real messages.
+  app.post("/api/admin/test-limit-hit/:botId", { preHandler: requireUser }, async (req, reply) => {
+    if (!isAdmin(req)) return reply.code(404).send({ error: "Not found." });
+    const { botId } = req.params as { botId: string };
+    recordLimitHit(botId);
+    return { ok: true };
   });
 
   app.get("/api/admin/overview", { preHandler: requireUser }, async (req, reply) => {
