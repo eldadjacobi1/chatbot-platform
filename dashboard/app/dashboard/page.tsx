@@ -55,6 +55,7 @@ type Report = {
   unanswered: QuestionCount[];
   limited?: boolean;
   daily?: { day: string; count: number }[];
+  limitHitsToday?: number;
 };
 
 const emptyForm: Form = {
@@ -858,6 +859,17 @@ export default function DashboardPage() {
                   <button type="button" className="btn ghost-light" onClick={() => setTab("reports")}>View reports</button>
                 </div>
               </header>
+
+              {!!report?.limitHitsToday && (
+                <div className="banner-warn">
+                  <span className="ic">⚠️</span>
+                  <div>
+                    <b>{bot.name} hit today&apos;s message limit</b>
+                    <span>{report.limitHitsToday} {report.limitHitsToday === 1 ? "visitor didn't" : "visitors didn't"} get an answer today. Upgrade for a higher daily limit.</span>
+                  </div>
+                  <button type="button" className="btn small" onClick={() => setTab("plan")}>See plans</button>
+                </div>
+              )}
 
               {(!hideSteps || (flagsReady && !flags.installed)) && (() => {
                 const doneCount = [bot.context.trim().length > 20, customized, flags.tested, flags.installed].filter(Boolean).length;

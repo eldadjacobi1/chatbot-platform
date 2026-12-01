@@ -2,6 +2,7 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "./db/index.js";
 import { messages } from "./db/schema.js";
 import { normalize } from "./savings.js";
+import { getLimitHitsToday } from "./usage.js";
 
 // Saves one question for the owner's report. Never blocks or breaks the chat.
 const DANGLING = new Set(["you", "your", "the", "a", "an", "do", "does", "is", "are", "i", "to", "of", "for", "and", "or", "can", "what", "how", "with", "my", "we", "it"]);
@@ -61,12 +62,15 @@ export async function getReport(botId: string, days = 30) {
     return { day: d, count: byDay.get(d) ?? 0 };
   });
 
+  const limitHitsToday = await getLimitHitsToday(botId);
+
   return {
     daily,
     days,
     total: totals?.total ?? 0,
     unansweredCount: totals?.unanswered ?? 0,
     savedByCache: totals?.fromCache ?? 0,
+    limitHitsToday,
     topQuestions: rows.slice(0, 10).map(({ question, count }) => ({ question, count })),
     unanswered: rows
       .filter((r) => r.unanswered)

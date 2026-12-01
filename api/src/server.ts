@@ -14,7 +14,7 @@ import { styleKey } from "./appearance.js";
 import { leadRoutes } from "./leads.js";
 import { importRoutes } from "./importSite.js";
 import { turnstileRoutes, turnstileEnabled, turnstileSiteKey, isVerified } from "./turnstile.js";
-import { recordUsage } from "./usage.js";
+import { recordUsage, recordLimitHit } from "./usage.js";
 import { feedbackRoutes } from "./feedback.js";
 import { adminRoutes } from "./admin.js";
 import { accountRoutes } from "./account.js";
@@ -178,7 +178,10 @@ app.post("/chat", async (req, reply) => {
 
   const plan = await getPlanCached(bot.ownerId);
   const limit = checkLimits(req.ip, token, botId, PLAN_LIMITS[plan].messagesPerDay);
-  if (!limit.ok) return reply.code(429).send({ error: limit.reason });
+  if (!limit.ok) {
+    if (limit.kind === "daily") recordLimitHit(botId);
+    return reply.code(429).send({ error: limit.reason });
+  }
 
   // We write the stream ourselves, so take over the response.
   reply.hijack();

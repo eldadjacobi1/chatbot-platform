@@ -540,3 +540,9 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
 .side-link, button.side-link { font-weight: 450; color: #3a3a52; font-size: .84rem; }
 .side-link:hover, button.side-link:hover { color: var(--accent); }
 @media (max-width: 860px) { .nav-item { font-size: 11px; } }
+.banner-warn { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 20px; border: 1.5px solid #f5c26b; background: #fff8e8; border-radius: 16px; }
+.banner-warn .ic { flex: none; font-size: 20px; }
+.banner-warn b { display: block; color: #6b5a2e; }
+.banner-warn span { color: #6b5a2e; font-size: .9rem; }
+.banner-warn .btn.small { margin-left: auto; flex: none; }
+@media (max-width: 560px) { .banner-warn { flex-wrap: wrap; } .banner-warn .btn.small { width: 100%; margin-left: 0; } }

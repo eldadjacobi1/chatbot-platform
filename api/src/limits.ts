@@ -14,7 +14,7 @@ const ipBlockedUntil = new Map<string, number>();
 const sessionCounts = new Map<string, number>();
 const botDaily = new Map<string, { day: string; count: number }>();
 
-export type LimitResult = { ok: true } | { ok: false; reason: string };
+export type LimitResult = { ok: true } | { ok: false; reason: string; kind?: "ip" | "closed" | "session" | "daily" };
 
 export function checkLimits(ip: string, token: string, botId: string, botPerDay = BOT_PER_DAY): LimitResult {
   const now = Date.now();
@@ -22,7 +22,7 @@ export function checkLimits(ip: string, token: string, botId: string, botPerDay 
   // 1. Blocked IP
   const blocked = ipBlockedUntil.get(ip);
   if (blocked && blocked > now) {
-    return { ok: false, reason: "Too many requests. Please try again later." };
+    return { ok: false, reason: "Too many requests. Please try again later.", kind: "ip" };
   }
 
   // 2. Per-IP rate limit (bombarding -> temporary block)
@@ -31,12 +31,12 @@ export function checkLimits(ip: string, token: string, botId: string, botPerDay 
   ipHits.set(ip, hits);
   if (hits.length > IP_PER_MINUTE) {
     ipBlockedUntil.set(ip, now + BLOCK_MS);
-    return { ok: false, reason: "Too many requests. Please try again later." };
+    return { ok: false, reason: "Too many requests. Please try again later.", kind: "ip" };
   }
 
   // 3a. Chat already closed
   if (closedSessions.has(token)) {
-    return { ok: false, reason: "This chat is closed. Please contact the business directly." };
+    return { ok: false, reason: "This chat is closed. Please contact the business directly.", kind: "closed" };
   }
 
   // 3. Per-session message cap (keeps conversations short)
@@ -45,6 +45,7 @@ export function checkLimits(ip: string, token: string, botId: string, botPerDay 
     return {
       ok: false,
       reason: "This chat has reached its limit. Please contact the business directly.",
+      kind: "session",
     };
   }
 
@@ -56,6 +57,7 @@ export function checkLimits(ip: string, token: string, botId: string, botPerDay 
     return {
       ok: false,
       reason: "The assistant is unavailable right now. Please contact the business directly.",
+      kind: "daily",
     };
   }
 

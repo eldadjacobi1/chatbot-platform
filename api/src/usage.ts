@@ -15,3 +15,20 @@ export function recordUsage(botId: string, u: Usage) {
       completion_tokens = usage_daily.completion_tokens + EXCLUDED.completion_tokens
   `).catch((err) => console.error("could not record usage", err));
 }
+
+// Counts a time a bot hit its daily message budget and turned a visitor away.
+export function recordLimitHit(botId: string) {
+  db.execute(sql`
+    INSERT INTO limit_hits (bot_id, day, count)
+    VALUES (${botId}, (now() at time zone 'UTC')::date, 1)
+    ON CONFLICT (bot_id, day) DO UPDATE SET count = limit_hits.count + 1
+  `).catch((err) => console.error("could not record limit hit", err));
+}
+
+export async function getLimitHitsToday(botId: string): Promise<number> {
+  const rows = await db.execute(sql`
+    SELECT count FROM limit_hits WHERE bot_id = ${botId} AND day = (now() at time zone 'UTC')::date
+  `);
+  const row = (rows as unknown as { rows: { count: number }[] }).rows?.[0];
+  return row?.count ?? 0;
+}
