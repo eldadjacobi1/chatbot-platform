@@ -25,6 +25,10 @@ export function recordLimitHit(botId: string) {
   `).catch((err) => console.error("could not record limit hit", err));
 }
 
+export function clearLimitHitsToday(botId: string) {
+  return db.execute(sql`DELETE FROM limit_hits WHERE bot_id = ${botId} AND day = (now() at time zone 'UTC')::date`);
+}
+
 export async function getLimitHitsToday(botId: string): Promise<number> {
   const rows = await db.execute(sql`
     SELECT count FROM limit_hits WHERE bot_id = ${botId} AND day = (now() at time zone 'UTC')::date

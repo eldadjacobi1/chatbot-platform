@@ -50,15 +50,15 @@ export default function AdminPage() {
   }
 
   const [hitBusy, setHitBusy] = useState("");
-  async function testLimitHit(botId: string) {
+  async function testLimitHit(botId: string, action: "add" | "clear") {
     setHitBusy(botId);
     const token = await getToken();
     await fetch(`${API}/api/admin/test-limit-hit/${botId}`, {
-      method: "POST",
+      method: action === "add" ? "POST" : "DELETE",
       headers: { Authorization: `Bearer ${token}` },
     });
     setHitBusy("");
-    window.alert("Done. Open that owner's dashboard Home to see the banner.");
+    window.alert(action === "add" ? "Done. Open that owner's dashboard Home to see the banner." : "Cleared. The banner should be gone now.");
   }
 
   async function changeFeedback(id: number, action: "archive" | "restore" | "delete") {
@@ -165,8 +165,12 @@ export default function AdminPage() {
                                   <p key={b.id} className="hint">
                                     <b>{b.name}</b> &middot; {b.website || "no website"} &middot; {b.enabled ? "on" : "off"} &middot; {b.leads} leads
                                     {" "}&middot;{" "}
-                                    <button type="button" className="link" disabled={hitBusy === b.id} onClick={() => testLimitHit(b.id)}>
-                                      {hitBusy === b.id ? "Sending..." : "Test: fake a limit hit"}
+                                    <button type="button" className="link" disabled={hitBusy === b.id} onClick={() => testLimitHit(b.id, "add")}>
+                                      {hitBusy === b.id ? "Working..." : "Test: fake a limit hit"}
+                                    </button>
+                                    {" "}&middot;{" "}
+                                    <button type="button" className="link" disabled={hitBusy === b.id} onClick={() => testLimitHit(b.id, "clear")}>
+                                      Clear today&apos;s hits
                                     </button>
                                   </p>
                                 ))}

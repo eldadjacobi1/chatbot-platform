@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { createClerkClient } from "@clerk/backend";
 import { pool } from "./db/index.js";
 import { requireUser } from "./auth.js";
-import { recordLimitHit } from "./usage.js";
+import { recordLimitHit, clearLimitHitsToday } from "./usage.js";
 
 // Admin = Clerk user ids listed (comma separated) in the ADMIN_USER_IDS variable.
 const admins = new Set((process.env.ADMIN_USER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
@@ -120,6 +120,13 @@ export async function adminRoutes(app: FastifyInstance) {
     if (!isAdmin(req)) return reply.code(404).send({ error: "Not found." });
     const { botId } = req.params as { botId: string };
     recordLimitHit(botId);
+    return { ok: true };
+  });
+
+  app.delete("/api/admin/test-limit-hit/:botId", { preHandler: requireUser }, async (req, reply) => {
+    if (!isAdmin(req)) return reply.code(404).send({ error: "Not found." });
+    const { botId } = req.params as { botId: string };
+    await clearLimitHitsToday(botId);
     return { ok: true };
   });
 
