@@ -1603,9 +1603,24 @@ export default function DashboardPage() {
                     <button type="button" className="btn" onClick={() => { setFlag("installed"); setTab("overview"); }}>
                       {flags.installed ? "Marked as added" : "I've added it"}
                     </button>
-                    <button type="button" className="btn secondary" disabled={checkBusy} onClick={checkInstall}>{checkBusy ? "Checking..." : "Check my website"}</button>
                   </div>
-                  {checkRes && <p className={checkRes.ok ? "ok" : "hint"} role="status" style={{ marginTop: 12 }}>{checkRes.text}</p>}
+                </div>
+              </section>
+              <section className="card step">
+                <span className="step-n">4</span>
+                <div className="step-body">
+                  <h2>Check that it works</h2>
+                  <p className="hint" style={{ marginTop: 0 }}>Open your website in a private window and look for the chat button in the corner. Or let us look for you.</p>
+                  <div className="row">
+                    <button type="button" className="btn" disabled={checkBusy} onClick={checkInstall}>{checkBusy ? "Checking..." : "Check my website"}</button>
+                  </div>
+                  {checkRes && <p className={checkRes.ok ? "ok" : "check-warn"} role="status" style={{ marginTop: 12 }}>{checkRes.text}</p>}
+                  <p className="tr-title">Not showing? Try these</p>
+                  <details open={!!checkRes && !checkRes.ok}><summary>I pasted the code but see nothing</summary><p>Make sure you saved and published your site. Then open it in a private window (Ctrl+Shift+N, or Cmd+Shift+N on a Mac) so old saved pages don&apos;t hide it.</p></details>
+                  <details><summary>The code is in the wrong place</summary><p>It must go in the footer or &quot;before &lt;/body&gt;&quot; box, not inside a page&apos;s text.</p></details>
+                  <details><summary>It&apos;s on twice</summary><p>Use one install method only. If you also added a plugin, remove one.</p></details>
+                  <details><summary>Wix or Squarespace</summary><p>Wix: custom code needs a paid plan and a connected domain. Squarespace: it may not show inside the editor, so open your live site.</p></details>
+                  <details><summary>My website address is different</summary><p>Add your real address in Bot setup. Otherwise the chatbot is blocked on your site.</p></details>
                 </div>
               </section>
             </div>

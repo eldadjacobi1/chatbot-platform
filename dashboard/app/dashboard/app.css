@@ -525,3 +525,5 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
 .steps li .btn.small { margin-left: auto; padding: 6px 14px; font-size: 13px; }
 .nav-dot { width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: #d97706; }
 @media (max-width: 860px) { .nav-dot { position: absolute; top: 4px; right: 12px; margin: 0; } .steps-prog .bar { width: 60px; } }
+.check-warn { padding: 12px 14px; border-radius: 12px; background: #fff8e8; border: 1.5px solid #f5c26b; color: #6b5a2e; font-size: .95rem; }
+.tr-title { margin: 20px 0 0; font-weight: 700; }
