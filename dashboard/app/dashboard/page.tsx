@@ -1523,6 +1523,7 @@ export default function DashboardPage() {
                   <section className="card danger-zone">
                     <h2>Delete my account</h2>
                     <p className="hint">This permanently deletes your chatbots, leads and chat history, cancels your subscription, and removes your sign-in. It cannot be undone.</p>
+                    {billing?.hasCustomer && <p className="hint"><b>Your subscription will be cancelled right away, so you won&apos;t be charged again.</b></p>}
                     <label htmlFor="del-confirm" className="hint" style={{ display: "block", margin: "0 0 6px" }}>Type <b>DELETE</b> to confirm.</label>
                     <input id="del-confirm" type="text" value={acctText} autoComplete="off" onChange={(e) => setAcctText(e.target.value)} style={{ marginBottom: 12, maxWidth: 240 }} />
                     <div className="row">
