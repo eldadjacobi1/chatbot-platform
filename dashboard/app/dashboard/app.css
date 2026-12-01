@@ -498,3 +498,9 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
   .card.leadlist .lead-time { min-width: 0; text-align: left; }
   .card.leadlist .st-toggle { order: 3; flex: 1 1 100%; width: 100%; }
 }
+
+/* Install steps: let the column shrink to the screen so long code and the builder buttons don't push the page wider. */
+.steps-col { grid-template-columns: minmax(0, 1fr); }
+.card.step { min-width: 0; }
+.step-body pre { max-width: 100%; }
+@media (max-width: 560px) { .card.step { align-items: stretch; } .step-body { width: 100%; } }
