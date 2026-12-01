@@ -527,3 +527,6 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
 @media (max-width: 860px) { .nav-dot { position: absolute; top: 4px; right: 12px; margin: 0; } .steps-prog .bar { width: 60px; } }
 .check-warn { padding: 12px 14px; border-radius: 12px; background: #fff8e8; border: 1.5px solid #f5c26b; color: #6b5a2e; font-size: .95rem; }
 .tr-title { margin: 20px 0 0; font-weight: 700; }
+.import-toggle { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 12px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 650; font-size: .95rem; cursor: pointer; }
+.import-toggle:hover { text-decoration: underline; }
+.import-box { margin-top: 0; }

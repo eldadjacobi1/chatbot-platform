@@ -265,6 +265,7 @@ export default function DashboardPage() {
   const [tzEdit, setTzEdit] = useState(false);
   const [flags, setFlags] = useState<{ tested: boolean; installed: boolean }>({ tested: false, installed: false });
   const [flagsReady, setFlagsReady] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const autoChecked = useRef(false);
   useEffect(() => {
     try {
@@ -1436,8 +1437,10 @@ export default function DashboardPage() {
               <section className="card">
                 <h2>What your bot knows</h2>
                 <p className="hint" style={{ marginTop: 0 }}>The chatbot answers only from this. Include hours, services, prices, your area, how to book and how to reach you. The more specific, the better.</p>
-                <div className="import-box">
-                  <div className="import-head"><b>Import from your website</b>{isFree && <span className="pro">Pro</span>}</div>
+                <button type="button" className="import-toggle" onClick={() => setImportOpen((o) => !o)} aria-expanded={importOpen}>
+                  {importOpen ? "Hide import" : "Fill this in from your website"}{isFree && <span className="pro">Pro</span>}
+                </button>
+                {(importOpen || importBusy || !!importMsg || !!importErr) && <div className="import-box">
                   <div className="import-row">
                     <input type="text" aria-label="Website address" value={importUrl} placeholder={form.domain || "yourwebsite.com"} disabled={isFree}
                       onChange={(e) => setImportUrl(e.target.value)} />
@@ -1454,7 +1457,7 @@ export default function DashboardPage() {
                   </p>
                   {importMsg && <p className="ok" style={{ margin: "8px 0 0" }}>{importMsg}</p>}
                   {importErr && <p className="error" style={{ margin: "8px 0 0" }}>{importErr}</p>}
-                </div>
+                </div>}
                 <textarea id="context" aria-label="Business information" value={form.context} maxLength={8000} required
                   placeholder="Hours, services, prices, service area, how to book, phone number..."
                   onChange={(e) => update("context", e.target.value)} />
