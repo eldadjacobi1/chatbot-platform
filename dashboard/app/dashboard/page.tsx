@@ -791,7 +791,7 @@ export default function DashboardPage() {
           {isAdmin && <Link className="side-link" href="/dashboard/admin">Admin</Link>}
           <button type="button" className="side-link" onClick={() => signOut({ redirectUrl: "/" })}>Sign out</button>
           <span className="side-legal"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></span>
-          <div className="app-user"><UserButton /></div>
+          <div className="app-user"><UserButton showName /></div>
         </div>
       </aside>
 
