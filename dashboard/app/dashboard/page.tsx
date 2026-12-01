@@ -1515,13 +1515,13 @@ export default function DashboardPage() {
                   </button>
                 </section>
               )}
-              <section className="card danger-zone">
-                <h2>Delete my account</h2>
-                <p className="hint">This permanently deletes your chatbots, leads and chat history, cancels your subscription, and removes your sign-in. It cannot be undone.</p>
+              <div className="acct-delete">
                 {!acctOpen ? (
-                  <button className="btn danger" type="button" onClick={() => setAcctOpen(true)}>Delete my account</button>
+                  <button type="button" className="link tiny" onClick={() => setAcctOpen(true)}>Delete my account</button>
                 ) : (
-                  <>
+                  <section className="card danger-zone">
+                    <h2>Delete my account</h2>
+                    <p className="hint">This permanently deletes your chatbots, leads and chat history, cancels your subscription, and removes your sign-in. It cannot be undone.</p>
                     <label htmlFor="del-confirm" className="hint" style={{ display: "block", margin: "0 0 6px" }}>Type <b>DELETE</b> to confirm.</label>
                     <input id="del-confirm" type="text" value={acctText} autoComplete="off" onChange={(e) => setAcctText(e.target.value)} style={{ marginBottom: 12, maxWidth: 240 }} />
                     <div className="row">
@@ -1529,9 +1529,9 @@ export default function DashboardPage() {
                       <button className="btn ghost" type="button" disabled={acctBusy} onClick={() => { setAcctOpen(false); setAcctText(""); setAcctErr(""); }}>Cancel</button>
                     </div>
                     {acctErr && <p className="error" style={{ marginTop: 10 }}>{acctErr}</p>}
-                  </>
+                  </section>
                 )}
-              </section>
+              </div>
             </>
           )}
 
