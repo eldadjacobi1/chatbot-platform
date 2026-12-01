@@ -2,6 +2,9 @@ import type { FastifyInstance } from "fastify";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import OpenAI from "openai";
+import { and, eq } from "drizzle-orm";
+import { db } from "./db/index.js";
+import { bots } from "./db/schema.js";
 import { requireUser } from "./auth.js";
 import { getPlanCached, PLAN_LIMITS } from "./billing.js";
 import { mergeKnowledge } from "./knowledge.js";
@@ -227,6 +230,7 @@ function pickLinks(html: string, base: URL): URL[] {
 type Used = Map<string, { day: string; n: number }>;
 const used: Used = new Map();
 const usedColor: Used = new Map();
+const usedCheck: Used = new Map();
 function allow(userId: string, map: Used = used, max = PER_DAY): boolean {
   const day = new Date().toISOString().slice(0, 10);
   const cur = map.get(userId);
@@ -240,6 +244,28 @@ const apiKey = process.env.OPENAI_API_KEY;
 const client = apiKey ? new OpenAI({ apiKey }) : null;
 
 export async function importRoutes(app: FastifyInstance) {
+  // Looks at the owner's website for the chat code, so they know the install worked.
+  // It reads the page's HTML, so a site that adds scripts only in the browser may not show up.
+  app.post("/api/bots/:id/check-install", { preHandler: requireUser }, async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const [bot] = await db.select().from(bots).where(and(eq(bots.id, id), eq(bots.ownerId, req.userId!)));
+    if (!bot) return reply.code(404).send({ error: "Chatbot not found." });
+    const domain = bot.allowedDomains[0];
+    if (!domain) return reply.code(400).send({ error: "Add your website address in Bot setup first." });
+    if (!allow(req.userId!, usedCheck, 30)) return reply.code(429).send({ error: "Too many checks today. Please try again tomorrow." });
+    const tries = [`https://${domain}`];
+    if (!domain.startsWith("www.")) tries.push(`https://www.${domain}`);
+    let reached = false;
+    for (const t of tries) {
+      try {
+        const page = await fetchPage(new URL(t));
+        reached = true;
+        if (page.html.includes(id) && /embed\.js/.test(page.html)) return { found: true, domain };
+      } catch { /* try the next address */ }
+    }
+    return { found: false, reached, domain };
+  });
+
   // Just the brand color of a website, for the setup guide. No AI, so every plan can use it.
   app.post("/api/site-color", { preHandler: requireUser }, async (req) => {
     const raw = ((req.body ?? {}) as { url?: unknown }).url;

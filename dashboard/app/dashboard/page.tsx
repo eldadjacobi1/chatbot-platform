@@ -246,6 +246,8 @@ export default function DashboardPage() {
   const [acctText, setAcctText] = useState("");
   const [acctBusy, setAcctBusy] = useState(false);
   const [acctErr, setAcctErr] = useState("");
+  const [checkBusy, setCheckBusy] = useState(false);
+  const [checkRes, setCheckRes] = useState<{ ok: boolean; text: string } | null>(null);
   const [leads, setLeads] = useState<Leads | null>(null);
   // Leads newer than this are "new". Remembered per bot in this browser.
   const [seenAt, setSeenAt] = useState<string>("");
@@ -357,6 +359,26 @@ export default function DashboardPage() {
       document.removeEventListener("visibilitychange", reset);
     };
   }, []);
+
+  async function checkInstall() {
+    if (!bot) return;
+    setCheckBusy(true);
+    setCheckRes(null);
+    try {
+      const d = await call(`/api/bots/${bot.id}/check-install`, { method: "POST" });
+      if (d.found) {
+        setFlag("installed");
+        setCheckRes({ ok: true, text: `Your chatbot is on ${d.domain}.` });
+      } else if (d.reached) {
+        setCheckRes({ ok: false, text: `We opened ${d.domain} but can't see the code yet. Check the steps above. Some sites only show it after you publish, and a few builders hide it from this check, so open your site and look for the chat button.` });
+      } else {
+        setCheckRes({ ok: false, text: `We couldn't open ${d.domain}. Check the website address in Bot setup.` });
+      }
+    } catch (err) {
+      setCheckRes({ ok: false, text: err instanceof Error ? err.message : "Something went wrong." });
+    }
+    setCheckBusy(false);
+  }
 
   async function deleteAccount() {
     setAcctBusy(true);
@@ -1554,7 +1576,9 @@ export default function DashboardPage() {
                     <button type="button" className="btn" onClick={() => { setFlag("installed"); setTab("overview"); }}>
                       {flags.installed ? "Marked as added" : "I've added it"}
                     </button>
+                    <button type="button" className="btn secondary" disabled={checkBusy} onClick={checkInstall}>{checkBusy ? "Checking..." : "Check my website"}</button>
                   </div>
+                  {checkRes && <p className={checkRes.ok ? "ok" : "hint"} role="status" style={{ marginTop: 12 }}>{checkRes.text}</p>}
                 </div>
               </section>
             </div>
