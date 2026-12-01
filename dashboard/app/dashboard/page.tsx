@@ -789,6 +789,7 @@ export default function DashboardPage() {
           <Link className="side-link" href="/contact" target="_blank">Help and support</Link>
           <button type="button" className="side-link" onClick={() => { setFbOpen(true); setFbMsg(""); }}>Send feedback</button>
           {isAdmin && <Link className="side-link" href="/dashboard/admin">Admin</Link>}
+          <button type="button" className="side-link" onClick={() => signOut({ redirectUrl: "/" })}>Sign out</button>
           <span className="side-legal"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></span>
           <div className="app-user"><UserButton /></div>
         </div>
