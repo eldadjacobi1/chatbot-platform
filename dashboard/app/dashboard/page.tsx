@@ -864,7 +864,7 @@ export default function DashboardPage() {
                 <div className="card steps">
                   <div className="steps-top">
                     <h2>Get your chatbot live</h2>
-                    <div className="steps-prog"><small>{doneCount} of 4 done</small><div className="bar"><i style={{ width: `${doneCount * 25}%` }} /></div></div>
+                    {!flags.installed && <div className="steps-prog"><small>{doneCount} of 4 done</small><div className="bar"><i style={{ width: `${doneCount * 25}%` }} /></div></div>}
                     {flags.installed && <button type="button" className="link" onClick={dismissSteps}>Hide</button>}
                   </div>
                   <ol>
