@@ -1,0 +1,9 @@
+.sup { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 32px 16px; background: var(--bg); color: var(--ink); text-align: center; }
+.sup-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; }
+.sup-card { width: 100%; max-width: 460px; padding: 36px 28px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 12px 40px rgba(67,56,202,.08); }
+.sup-card h1 { margin: 0 0 10px; font-size: 1.9rem; letter-spacing: -0.03em; }
+.sup-sub { margin: 0 0 22px; color: var(--muted); line-height: 1.55; }
+.sup-mail { display: block; margin-bottom: 22px; padding: 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 750; font-size: 1.1rem; text-decoration: none; overflow-wrap: anywhere; }
+.sup-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.sup-foot { margin: 0; max-width: 420px; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+.sup-foot a { color: var(--accent); }
