@@ -1453,7 +1453,7 @@ export default function DashboardPage() {
                     )}
                   </div>
                   <p className="hint" style={{ margin: "6px 0 0" }}>
-                    {isFree ? "Pro reads your website and fills this in for you." : "We read only your public pages, like any visitor would, and an AI summarizes them with what you already wrote. Nothing is saved until you review it and press Save."}
+                    {isFree ? "Pro reads your website and fills this in for you." : "Reads your public pages. Nothing is saved until you press Save."}
                   </p>
                   {importMsg && <p className="ok" style={{ margin: "8px 0 0" }}>{importMsg}</p>}
                   {importErr && <p className="error" style={{ margin: "8px 0 0" }}>{importErr}</p>}

@@ -530,3 +530,6 @@ button.side-link { border: 0; background: none; font: inherit; font-size: .875re
 .import-toggle { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 12px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 650; font-size: .95rem; cursor: pointer; }
 .import-toggle:hover { text-decoration: underline; }
 .import-box { margin-top: 0; }
+.import-box { padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; }
+.import-box .hint { font-size: 13px; }
+.import-row input { padding: 9px 12px; }
