@@ -7,14 +7,14 @@ import { OpenAIProvider, buildSystemPrompt, isUnsure } from "./ai.js";
 import { logQuestion } from "./reports.js";
 import cors from "@fastify/cors";
 import { getBot } from "./bots.js";
-import { checkLimits, afterAnswer, countAiMessage } from "./limits.js";
+import { checkLimits, afterAnswer } from "./limits.js";
 import { cannedReply, getCached, setCached, isTimeSensitive, GIBBERISH_REPLY } from "./savings.js";
 import { botRoutes } from "./botRoutes.js";
 import { styleKey } from "./appearance.js";
 import { leadRoutes } from "./leads.js";
 import { importRoutes } from "./importSite.js";
 import { turnstileRoutes, turnstileEnabled, turnstileSiteKey, isVerified } from "./turnstile.js";
-import { recordUsage, recordLimitHit } from "./usage.js";
+import { recordUsage, recordLimitHit, getBotDailyCount, incrementBotDaily } from "./usage.js";
 import { feedbackRoutes } from "./feedback.js";
 import { adminRoutes } from "./admin.js";
 import { accountRoutes } from "./account.js";
@@ -177,10 +177,14 @@ app.post("/chat", async (req, reply) => {
   }
 
   const plan = await getPlanCached(bot.ownerId);
-  const limit = checkLimits(req.ip, token, botId, PLAN_LIMITS[plan].messagesPerDay);
-  if (!limit.ok) {
-    if (limit.kind === "daily") recordLimitHit(botId);
-    return reply.code(429).send({ error: limit.reason });
+  const limit = checkLimits(req.ip, token);
+  if (!limit.ok) return reply.code(429).send({ error: limit.reason });
+
+  // The daily budget lives in the database so it survives a deploy or restart.
+  const usedToday = await getBotDailyCount(botId);
+  if (usedToday >= PLAN_LIMITS[plan].messagesPerDay) {
+    recordLimitHit(botId);
+    return reply.code(429).send({ error: "The assistant is unavailable right now. Please contact the business directly." });
   }
 
   // We write the stream ourselves, so take over the response.
@@ -211,7 +215,7 @@ app.post("/chat", async (req, reply) => {
       return;
     }
 
-    countAiMessage(bot.id);
+    incrementBotDaily(bot.id);
     const systemPrompt = buildSystemPrompt(bot.name, bot.context, bot);
     let answer = "";
     for await (const text of provider.streamAnswer({ systemPrompt, userMessage: message, onUsage: (u) => recordUsage(bot.id, u) })) {

@@ -3,7 +3,6 @@
 
 const IP_PER_MINUTE = Number(process.env.LIMIT_IP_PER_MINUTE ?? 8);
 const SESSION_MAX_MESSAGES = Number(process.env.LIMIT_SESSION_MESSAGES ?? 20);
-const BOT_PER_DAY = Number(process.env.LIMIT_BOT_PER_DAY ?? 300);
 const MAX_STRIKES = Number(process.env.LIMIT_STRIKES ?? 10); // unhelpful exchanges in a row before we close
 const BLOCK_MS = 10 * 60 * 1000; // block abusive IPs for 10 minutes
 
@@ -12,11 +11,12 @@ const closedSessions = new Set<string>();
 const ipHits = new Map<string, number[]>();
 const ipBlockedUntil = new Map<string, number>();
 const sessionCounts = new Map<string, number>();
-const botDaily = new Map<string, { day: string; count: number }>();
 
-export type LimitResult = { ok: true } | { ok: false; reason: string; kind?: "ip" | "closed" | "session" | "daily" };
+export type LimitResult = { ok: true } | { ok: false; reason: string; kind?: "ip" | "closed" | "session" };
 
-export function checkLimits(ip: string, token: string, botId: string, botPerDay = BOT_PER_DAY): LimitResult {
+// The daily per-bot budget is checked and counted separately, in the database
+// (see usage.ts getBotDailyCount/incrementBotDaily), so it survives a deploy or restart.
+export function checkLimits(ip: string, token: string): LimitResult {
   const now = Date.now();
 
   // 1. Blocked IP
@@ -49,29 +49,9 @@ export function checkLimits(ip: string, token: string, botId: string, botPerDay 
     };
   }
 
-  // 4. Per-bot daily budget
-  const day = new Date().toISOString().slice(0, 10);
-  const bot = botDaily.get(botId);
-  const count = bot && bot.day === day ? bot.count : 0;
-  if (count >= botPerDay) {
-    return {
-      ok: false,
-      reason: "The assistant is unavailable right now. Please contact the business directly.",
-      kind: "daily",
-    };
-  }
-
-  // All good: count it toward the chat's own cap. The bot's daily budget is counted
-  // separately, only when the AI is really called (see countAiMessage).
+  // All good: count it toward the chat's own cap.
   sessionCounts.set(token, used + 1);
   return { ok: true };
-}
-
-// Call right before an AI answer. Canned replies and cached answers are free, so they don't use the daily budget.
-export function countAiMessage(botId: string) {
-  const day = new Date().toISOString().slice(0, 10);
-  const bot = botDaily.get(botId);
-  botDaily.set(botId, { day, count: (bot && bot.day === day ? bot.count : 0) + 1 });
 }
 
 // Call after each answer. Returns a closing message when the chat should end:

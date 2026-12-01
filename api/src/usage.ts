@@ -36,3 +36,20 @@ export async function getLimitHitsToday(botId: string): Promise<number> {
   const row = (rows as unknown as { rows: { count: number }[] }).rows?.[0];
   return row?.count ?? 0;
 }
+
+// The real daily budget for a bot, backed by the database so it survives a deploy or restart.
+export async function getBotDailyCount(botId: string): Promise<number> {
+  const rows = await db.execute(sql`
+    SELECT count FROM bot_daily_counts WHERE bot_id = ${botId} AND day = (now() at time zone 'UTC')::date
+  `);
+  const row = (rows as unknown as { rows: { count: number }[] }).rows?.[0];
+  return row?.count ?? 0;
+}
+
+export function incrementBotDaily(botId: string) {
+  return db.execute(sql`
+    INSERT INTO bot_daily_counts (bot_id, day, count)
+    VALUES (${botId}, (now() at time zone 'UTC')::date, 1)
+    ON CONFLICT (bot_id, day) DO UPDATE SET count = bot_daily_counts.count + 1
+  `);
+}
