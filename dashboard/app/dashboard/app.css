@@ -45,7 +45,7 @@
   .app-brand, .app-user { display: none; }
   .app-nav { flex-direction: row; flex: 1; justify-content: space-around; }
   .app-side-foot { margin: 0; flex-direction: row; }
-  .nav-item { flex-direction: column; gap: 2px; padding: 6px 8px; font-size: 11px; width: auto; }
+  .nav-item { flex-direction: column; gap: 2px; font-size: 11px; width: auto; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
   .nav-plan { display: none; }
   .nav-count { position: absolute; margin: 0; transform: translate(14px, -10px); }
   .nav-item { position: relative; }
