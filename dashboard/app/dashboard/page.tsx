@@ -747,6 +747,7 @@ export default function DashboardPage() {
               <em className="nav-plan">{PLANS.find((p) => p.id === (billing?.plan ?? "free"))?.name}</em>
             </button>
           )}
+          <Link className="side-link" href="/contact" target="_blank">Help and support</Link>
           <button type="button" className="side-link" onClick={() => { setFbOpen(true); setFbMsg(""); }}>Send feedback</button>
           {isAdmin && <Link className="side-link" href="/dashboard/admin">Admin</Link>}
           <span className="side-legal"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></span>

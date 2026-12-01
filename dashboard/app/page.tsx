@@ -289,7 +289,7 @@ export default function Home() {
         <span className="lp-foot-brand"><Logo size={24} />Chatknock</span>
         <Link href="/sign-in">Sign in</Link>
         <Link href="/sign-up">Get started</Link>
-        <Link href="/contact">Contact</Link>
+        <Link href="/contact">Support</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
       </footer>
