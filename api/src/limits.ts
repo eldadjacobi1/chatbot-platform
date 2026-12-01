@@ -59,10 +59,17 @@ export function checkLimits(ip: string, token: string, botId: string, botPerDay 
     };
   }
 
-  // All good: count it.
+  // All good: count it toward the chat's own cap. The bot's daily budget is counted
+  // separately, only when the AI is really called (see countAiMessage).
   sessionCounts.set(token, used + 1);
-  botDaily.set(botId, { day, count: count + 1 });
   return { ok: true };
+}
+
+// Call right before an AI answer. Canned replies and cached answers are free, so they don't use the daily budget.
+export function countAiMessage(botId: string) {
+  const day = new Date().toISOString().slice(0, 10);
+  const bot = botDaily.get(botId);
+  botDaily.set(botId, { day, count: (bot && bot.day === day ? bot.count : 0) + 1 });
 }
 
 // Call after each answer. Returns a closing message when the chat should end:

@@ -7,7 +7,7 @@ import { OpenAIProvider, buildSystemPrompt, isUnsure } from "./ai.js";
 import { logQuestion } from "./reports.js";
 import cors from "@fastify/cors";
 import { getBot } from "./bots.js";
-import { checkLimits, afterAnswer } from "./limits.js";
+import { checkLimits, afterAnswer, countAiMessage } from "./limits.js";
 import { cannedReply, getCached, setCached, isTimeSensitive, GIBBERISH_REPLY } from "./savings.js";
 import { botRoutes } from "./botRoutes.js";
 import { styleKey } from "./appearance.js";
@@ -204,6 +204,7 @@ app.post("/chat", async (req, reply) => {
       return;
     }
 
+    countAiMessage(bot.id);
     const systemPrompt = buildSystemPrompt(bot.name, bot.context, bot);
     let answer = "";
     for await (const text of provider.streamAnswer({ systemPrompt, userMessage: message, onUsage: (u) => recordUsage(bot.id, u) })) {
