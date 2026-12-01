@@ -404,6 +404,12 @@ export default function DashboardPage() {
     }
   }
 
+  // First visit sends the welcome email (the server makes sure it only goes out once).
+  useEffect(() => {
+    if (!isLoaded) return;
+    call("/api/welcome", { method: "POST" }).catch(() => {});
+  }, [isLoaded, call]);
+
   useEffect(() => {
     if (!isLoaded) return;
     call("/api/admin/me").then((d) => setIsAdmin(!!d.admin)).catch(() => setIsAdmin(false));
