@@ -488,7 +488,7 @@ export default function DashboardPage() {
       setForm(savedForm);
       setBaseline(savedForm);
       setMessage(wasNew ? "" : "Saved.");
-      if (wasNew) setTab("install");
+      if (wasNew) setTab("overview");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -1369,7 +1369,7 @@ export default function DashboardPage() {
                     onChange={(e) => update("context", e.target.value)} />
                   <p className="hint">
                     Not sure what to write?{" "}
-                    <button type="button" className="link" onClick={() => update("context", `${form.name || "We"} is open Monday to Friday, 9am to 6pm, and Saturday 10am to 4pm. Closed on Sunday.\n\nServices and prices:\n- Service one: $00\n- Service two: $00\n\nWe serve: your city and nearby areas.\nTo book or ask a question: call 000-000-0000 or email hello@${form.domain || "yourwebsite.com"}.\n\nCommon questions:\n- Do you offer refunds? Yes, within 30 days.`)}>Use an example</button>{" "}
+                    <button type="button" className="link" onClick={() => update("context", `${form.name || "We"} is open Monday to Friday, 9am to 6pm, and Saturday 10am to 4pm. Closed on Sunday.\n\nServices and prices:\n- Service one: $00\n- Service two: $00\n\nWe serve: your city and nearby areas.\nTo book or ask a question: call 000-000-0000 or email hello@${(form.domain || "").trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/.*$/, "") || "yourwebsite.com"}.\n\nCommon questions:\n- Do you offer refunds? Yes, within 30 days.`)}>Use a template</button>{" "}
                     and replace it with your details. You can change it any time.
                   </p>
                   <div className="row" style={{ marginTop: 24 }}>
