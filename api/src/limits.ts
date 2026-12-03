@@ -1,7 +1,7 @@
 // Simple in-memory cost controls. Counters reset when the server restarts.
 // (Good enough for v1; move to Redis/Postgres when we run multiple servers.)
 
-const IP_PER_MINUTE = Number(process.env.LIMIT_IP_PER_MINUTE ?? 8);
+const IP_PER_MINUTE = Number(process.env.LIMIT_IP_PER_MINUTE ?? 20);
 const SESSION_MAX_MESSAGES = Number(process.env.LIMIT_SESSION_MESSAGES ?? 20);
 const MAX_STRIKES = Number(process.env.LIMIT_STRIKES ?? 10); // unhelpful exchanges in a row before we close
 const BLOCK_MS = 10 * 60 * 1000; // block abusive IPs for 10 minutes
