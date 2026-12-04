@@ -27,6 +27,7 @@ function toDto(bot: Bot) {
     title: bot.title,
     avatar: bot.avatar,
     position: bot.position,
+    buttonLabel: bot.buttonLabel,
     textColor: bot.textColor,
     tone: bot.tone,
     audience: bot.audience,

@@ -18,6 +18,8 @@ export type Appearance = {
   title: string;
   avatar: string;
   position: Position;
+  // Text next to the bubble icon. Empty means "use the design's own default" (see embed.js).
+  buttonLabel: string;
   textColor: TextColor;
   tone: Tone;
   audience: Audience;
@@ -55,6 +57,11 @@ export function parseAppearance(b: Record<string, unknown>): { value: Partial<Ap
   if (b.position !== undefined) {
     if (!POSITIONS.includes(b.position as Position)) return { error: "Position must be left or right." };
     out.position = b.position as Position;
+  }
+  if (b.buttonLabel !== undefined) {
+    const l = str(b.buttonLabel);
+    if (l === undefined || l.length > 24) return { error: "Button text can be up to 24 characters." };
+    out.buttonLabel = l;
   }
   if (b.textColor !== undefined) {
     if (!TEXT_COLORS.includes(b.textColor as TextColor)) return { error: "Text color must be auto, white or dark." };

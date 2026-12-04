@@ -104,7 +104,7 @@ app.get("/bot-status/:botId", async (req, reply) => {
   return reply
     .header("Access-Control-Allow-Origin", "*")
     .header("Cache-Control", "no-store")
-    .send({ show, color: bot?.color, position: bot?.position, theme: bot?.theme, textColor: bot?.textColor });
+    .send({ show, color: bot?.color, position: bot?.position, theme: bot?.theme, textColor: bot?.textColor, buttonLabel: bot?.buttonLabel });
 });
 
 // Friendly page for when the chat is opened on a website that isn't on the bot's list.

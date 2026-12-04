@@ -51,7 +51,10 @@
       var color = /^#[0-9a-fA-F]{6}$/.test(info.color || "") ? info.color : "#4338ca";
       var side = info.position === "left" ? "left" : "right";
       var theme = info.theme === "bold" || info.theme === "soft" ? info.theme : "clean";
-      var label = theme === "bold" ? "Chat with us" : theme === "soft" ? "Ask us" : "";
+      // An explicit buttonLabel always wins. Otherwise fall back to the design's own
+      // default wording, so bots created before this setting existed look the same as before.
+      var defaultLabel = theme === "bold" ? "Chat with us" : theme === "soft" ? "Ask us" : "";
+      var label = typeof info.buttonLabel === "string" && info.buttonLabel ? info.buttonLabel : defaultLabel;
       if (label) {
         var span = document.createElement("span");
         span.textContent = label;
