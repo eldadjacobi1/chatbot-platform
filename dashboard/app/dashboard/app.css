@@ -173,8 +173,10 @@ code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; fon
 .rk-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
 .upsell { text-align: center; padding: 36px 24px; background: linear-gradient(135deg, #eef0ff, #f7f0ff); border-color: #d8d6fb; }
 .upsell p { color: var(--muted); max-width: 46ch; margin: 0 auto 16px; }
-.note.static { cursor: default; background: #fff7e6; border-color: #f6d9a0; }
+.note.static { cursor: default; background: #fff7e6; border-color: #f6d9a0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .note.static:hover { border-color: #f6d9a0; }
+.note-x { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 0; padding: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+.note-x:hover { background: rgba(0,0,0,.06); color: var(--ink); }
 .leadlist ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .card.leadlist li { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .leadlist li:last-child { border-bottom: 0; }

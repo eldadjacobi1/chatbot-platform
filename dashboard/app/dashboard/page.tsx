@@ -1049,14 +1049,23 @@ export default function DashboardPage() {
                 <div className="card qlist">
                   {ignoredQ && (
                     <div className="note static">
-                      Ignored &ldquo;{ignoredQ}&rdquo;. It no longer counts in your answer rate.
-                      <button type="button" className="link" onClick={() => ignoreQuestion(ignoredQ, true)}> Undo</button>
+                      <span>
+                        Ignored &ldquo;{ignoredQ}&rdquo;. It no longer counts in your answer rate.
+                        <button type="button" className="link" onClick={() => ignoreQuestion(ignoredQ, true)}> Undo</button>
+                      </span>
+                      <button type="button" className="note-x" aria-label="Dismiss" onClick={() => setIgnoredQ(null)}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                      </button>
                     </div>
                   )}
                   {answerSaved && (
                     <div className="note static">
-                      Saved. The answer was added to your business info in <button type="button" className="link" onClick={() => setTab("settings")}>Bot setup</button>, and your bot will use it from the next message.
-                      <button type="button" className="link" onClick={() => setAnswerSaved(false)} aria-label="Dismiss"> Dismiss</button>
+                      <span>
+                        Saved. The answer was added to your business info in <button type="button" className="link" onClick={() => setTab("settings")}>Bot setup</button>, and your bot will use it from the next message.
+                      </span>
+                      <button type="button" className="note-x" aria-label="Dismiss" onClick={() => setAnswerSaved(false)}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                      </button>
                     </div>
                   )}
                   {(() => {
